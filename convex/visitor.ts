@@ -3,6 +3,7 @@ import { internalMutation } from './_generated/server';
 import { DEMO_HOSPITALS, seedHospitalStructure } from './demo';
 import { PLATFORM_ADMIN_EMAIL, ensureOrganization, seedOrgMember } from './testing/e2e';
 import { ensureUserByEmail } from './lib/users';
+import { authz } from './authz';
 
 /** Shared account used by "Testar o IstmoMed" (no Google login). */
 export const VISITOR_EMAIL = 'visitante@istmomed.example.com';
@@ -26,6 +27,11 @@ export const ensureVisitor = internalMutation({
       PLATFORM_ADMIN_EMAIL,
       'Platform Admin'
     );
+    // A brand-new deployment has no roles yet: the internal account that creates the test
+    // hospital needs the platform admin role (nobody can sign in with this account).
+    if (!(await authz.hasRole(ctx, platformUser._id, 'platform_admin'))) {
+      await authz.assignRole(ctx, platformUser._id, 'platform_admin');
+    }
     const slug = visitorHospitalSlug();
     const demo = DEMO_HOSPITALS.find((hospital) => hospital.slug === slug);
     const organizationId = await ensureOrganization(
