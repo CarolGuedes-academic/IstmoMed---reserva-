@@ -1,0 +1,9 @@
+// Cloudflare Workers (static site): used by the backup deploy of IstmoMed.
+{
+  "name": "istmomed",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/public",
+    "not_found_handling": "single-page-application",
+  },
+}
